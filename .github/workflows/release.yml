@@ -10,8 +10,7 @@ on:
       - manifest.json
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: release-${{ github.ref }}
@@ -20,78 +19,90 @@ concurrency:
 jobs:
   version:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     outputs:
       version: ${{ steps.version.outputs.version }}
       tag: ${{ steps.version.outputs.tag }}
-      exists: ${{ steps.check.outputs.exists }}
+      exists: ${{ steps.version.outputs.exists }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: Read version
+      # release-version reads package.json but not the manifest of a browser extension,
+      # so the version from manifest.json is handed over in a temporary package.json.
+      - name: Hand over manifest version
+        id: manifest
+        run: |
+          mkdir -p "$RUNNER_TEMP/manifest"
+          jq '{version}' manifest.json > "$RUNNER_TEMP/manifest/package.json"
+          echo "path=$RUNNER_TEMP/manifest/package.json" >> "$GITHUB_OUTPUT"
+
+      - name: Read version and check changelog
         id: version
-        run: |
-          version=$(jq -r '.version // empty' manifest.json)
-          if [ -z "$version" ]; then
-            echo "::error::manifest.json has no version"
-            exit 1
-          fi
-          section=$(sed -n 's/^## \[\([^]]*\)\].*/\1/p' CHANGELOG.md | grep -vx Unreleased | head -n 1)
-          if [ "$section" != "$version" ]; then
-            echo "::error::The newest section of CHANGELOG.md is '$section', but manifest.json has $version"
-            exit 1
-          fi
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
-
-      - name: Check for existing release
-        id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          if gh release view "$TAG" --repo "${{ github.repository }}" > /dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if awk '/^## \[Unreleased\]/ { found = 1; next } /^## \[/ { found = 0 } found && NF' CHANGELOG.md | grep -q .; then
-            echo "::error::CHANGELOG.md still has entries under [Unreleased]; move them into the section for $VERSION"
-            exit 1
-          fi
-          echo "exists=false" >> "$GITHUB_OUTPUT"
+        uses: TripleT3005/TripleT3005/actions/release-version@main
+        with:
+          manifest-path: ${{ steps.manifest.outputs.path }}
 
   build:
     needs: version
     if: needs.version.outputs.exists == 'false' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Package
         run: |
-          package="chat-below-for-twitch-${{ needs.version.outputs.version }}.zip"
           mkdir dist
-          zip -r "dist/$package" manifest.json background.js content.js content.css icons _locales LICENSE
-          cd dist
-          sha256sum "$package" > "$package.sha256"
+          zip -r "dist/chat-below-for-twitch-$VERSION.zip" manifest.json background.js content.js content.css icons _locales LICENSE
+
+      - name: Check package contents
+        run: |
+          archive="dist/chat-below-for-twitch-$VERSION.zip"
+          contents=$(unzip -Z1 "$archive")
+          locale=$(jq -r '.default_locale' manifest.json)
+          required=(LICENSE "_locales/$locale/messages.json")
+          list=$(jq -r '.. | strings | select(endswith(".js") or endswith(".css") or endswith(".png"))' manifest.json)
+          if [ -z "$list" ]; then
+            echo "::error::manifest.json references no files"
+            exit 1
+          fi
+          mapfile -t referenced <<< "$list"
+          for file in "${required[@]}" "${referenced[@]}"; do
+            if ! grep -qxF "$file" <<< "$contents"; then
+              echo "::error::$archive does not contain $file"
+              exit 1
+            fi
+          done
 
       - uses: actions/upload-artifact@v7
         with:
           name: extension
-          path: |
-            dist/*.zip
-            dist/*.sha256
+          path: dist/*.zip
           if-no-files-found: error
 
   release:
     needs: [version, build]
-    if: github.event_name != 'pull_request' && needs.version.outputs.exists == 'false'
+    if: needs.version.outputs.exists == 'false' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           sparse-checkout: CHANGELOG.md
           sparse-checkout-cone-mode: false
 
@@ -100,67 +111,26 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Create release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VT_API_KEY: ${{ secrets.VT_API_KEY }}
-          TAG: ${{ needs.version.outputs.tag }}
-          VERSION: ${{ needs.version.outputs.version }}
-        run: |
-          awk -v heading="## [$VERSION]" '
-            index($0, heading) == 1 { found = 1; next }
-            found && /^## \[/ { exit }
-            found { print }
-          ' CHANGELOG.md | sed '/./,$!d' > "$RUNNER_TEMP/changelog.md"
-          if [ ! -s "$RUNNER_TEMP/changelog.md" ]; then
-            echo "::error::CHANGELOG.md has no text for version $VERSION"
-            exit 1
-          fi
-
-          cd dist
-          prerelease=""
-          case "$VERSION" in 0.*|*-*) prerelease="--prerelease" ;; esac
-
-          gh release create "$TAG" ./* \
-            --repo "${{ github.repository }}" \
-            --target "${{ github.sha }}" \
-            --title "$TAG" \
-            --notes-file "$RUNNER_TEMP/changelog.md" \
-            $prerelease
-
-          if [ -z "$VT_API_KEY" ]; then
-            echo "::warning::The repository secret VT_API_KEY is not set, so the release has no VirusTotal scan"
-            exit 0
-          fi
-
-          {
-            gh release view "$TAG" --repo "${{ github.repository }}" --json body -q .body
-            echo
-            echo "---"
-            echo
-            echo "### VirusTotal Scan Report"
-            echo "Scanned on: $(date -u +%Y-%m-%d)"
-            echo
-            for package in *.zip; do
-              curl --fail --silent --show-error \
-                --header "x-apikey: $VT_API_KEY" \
-                --form "file=@$package" \
-                https://www.virustotal.com/api/v3/files > /dev/null
-              hash=$(cut -d ' ' -f 1 "$package.sha256")
-              echo "- **$package:** [Scan Report](https://www.virustotal.com/gui/file/$hash)"
-            done
-          } > notes.md
-
-          gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file notes.md
+      - name: Publish release
+        uses: TripleT3005/TripleT3005/actions/publish-release@main
+        with:
+          version: ${{ needs.version.outputs.version }}
+          tag: ${{ needs.version.outputs.tag }}
+          title: Chat Below for Twitch ${{ needs.version.outputs.version }}
+          files: dist/*.zip
+          vt-api-key: ${{ secrets.VT_API_KEY }}
+          dry-run: ${{ github.event_name == 'pull_request' }}
 
   discord:
     needs: [version, release]
+    if: ${{ github.event_name != 'pull_request' && !cancelled() && needs.release.result == 'success' }}
+    permissions:
+      contents: read
     uses: TripleT3005/TripleT3005/.github/workflows/discord-release.yml@main
     with:
       title: Chat Below for Twitch ${{ needs.version.outputs.version }}
       version: ${{ needs.version.outputs.version }}
-      tag: v${{ needs.version.outputs.version }}
-      changelog: CHANGELOG.md
+      tag: ${{ needs.version.outputs.tag }}
       page: chat-below-for-twitch
     secrets:
       DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
