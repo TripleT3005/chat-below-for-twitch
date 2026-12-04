@@ -1,10 +1,10 @@
-/* 1) Die echte Chat-Spalte (absolut + transform) als feste Fläche unter dem Video */
+/* Layout */
 body.cbt-active .channel-root__right-column {
   position: fixed !important;
   left: 0 !important;
   right: 0 !important;
   bottom: 0 !important;
-  top: calc(var(--cbt-top, 60vh) + 8px) !important;
+  top: calc(var(--cbt-top, 60vh) + var(--cbt-divider-h)) !important;
   width: 100% !important;
   height: auto !important;
   min-width: 0 !important;
@@ -15,14 +15,12 @@ body.cbt-active .channel-root__right-column {
   z-index: 1000 !important;
 }
 
-/* 2) Elemente zwischen Spalte und Chat auf volle Breite (per JS markiert) */
 body.cbt-active [data-cbt-fill] {
   width: 100% !important;
   min-width: 0 !important;
   max-width: none !important;
 }
 
-/* 3) Platz der alten Chat-Spalte freigeben -> Video nutzt die volle Breite */
 body.cbt-active .right-column {
   width: 0 !important;
   min-width: 0 !important;
@@ -32,8 +30,7 @@ body.cbt-active .right-column {
   border: 0 !important;
 }
 
-/* 3b) Player-Container und Player auf volle Breite zwingen.
-   Twitch setzt dem Player eine feste Pixelbreite (Inline-Style) und aktualisiert sie nicht immer. */
+/* Twitch gives the player a fixed width as an inline style and does not always update it. */
 body.cbt-active .channel-root__player {
   left: 0 !important;
   right: 0 !important;
@@ -50,12 +47,11 @@ body.cbt-active .persistent-player {
   left: var(--cbt-left, 0px) !important;
 }
 
-/* 4) Seite hinter dem Chat nicht scrollbar -> Video bleibt an Ort und Stelle */
+/* Scrolling would move the video away from the chat below it. */
 body.cbt-active .root-scrollable__content {
   overflow: hidden !important;
 }
 
-/* 5) Einklappen-Knopf ausblenden */
 body.cbt-active [data-a-target='right-column__toggle-collapse-btn'],
 body.cbt-active .right-column [data-a-target*='collapse'],
 body.cbt-active [data-cbt-hide] {
@@ -122,7 +118,7 @@ body.cbt-active #cbt-divider {
   left: 0;
   right: 0;
   top: var(--cbt-top, 60vh);
-  height: 8px;
+  height: var(--cbt-divider-h);
   z-index: 1001;
   cursor: row-resize;
   touch-action: none;
@@ -131,7 +127,7 @@ body.cbt-active #cbt-divider {
 body.cbt-active #cbt-divider::after {
   content: '';
   position: absolute;
-  top: 2px;
+  top: calc((var(--cbt-divider-h) - 4px) / 2);
   left: 50%;
   width: 48px;
   height: 4px;
@@ -144,7 +140,7 @@ body.cbt-active #cbt-divider.cbt-dragging::after {
   background: #bf94ff;
 }
 
-/* Player height is controlled by the divider */
+/* The divider sets the player height. */
 body.cbt-active .persistent-player,
 body.cbt-active .channel-page__video-player,
 body.cbt-active .video-player__container {
@@ -155,7 +151,7 @@ body.cbt-active .video-player__container {
 body.cbt-active .sticky-community-highlight:has([class*='hypeTrainBanner']) {
   display: block !important;
   position: fixed !important;
-  top: calc(var(--cbt-top, 60vh) + 8px) !important;
+  top: calc(var(--cbt-top, 60vh) + var(--cbt-divider-h)) !important;
   left: 0 !important;
   right: 0 !important;
   width: auto !important;

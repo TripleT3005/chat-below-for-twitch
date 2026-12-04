@@ -1,15 +1,12 @@
-const KEY = 'chatBelow';
-const HEADER_KEY = 'headerMode';
-const SIDEBAR_KEY = 'hideSidebar';
-const HEADER_MODES = ['normal', 'transparent', 'hidden'];
-const DEFAULTS = { [KEY]: false, [HEADER_KEY]: 'normal', [SIDEBAR_KEY]: false };
+importScripts('settings.js');
 
+// Toolbar icon
 function iconPaths(on) {
-  const s = on ? 'on' : 'off';
+  const state = on ? 'on' : 'off';
   return {
-    16: `icons/icon-${s}-16.png`,
-    32: `icons/icon-${s}-32.png`,
-    48: `icons/icon-${s}-48.png`,
+    16: `icons/icon-${state}-16.png`,
+    32: `icons/icon-${state}-32.png`,
+    48: `icons/icon-${state}-48.png`,
   };
 }
 
@@ -17,65 +14,68 @@ function stateTitle(on) {
   return chrome.i18n.getMessage(on ? 'titleOn' : 'titleOff');
 }
 
-async function getState() {
-  const r = await chrome.storage.sync.get({ [KEY]: false });
-  return !!r[KEY];
+async function isChatBelow() {
+  const { chatBelow } = await chrome.storage.sync.get({ chatBelow: DEFAULT_SETTINGS.chatBelow });
+  return !!chatBelow;
 }
 
 async function updateIcon(on) {
   try {
-    if (on === undefined) on = await getState();
+    if (on === undefined) on = await isChatBelow();
     await chrome.action.setIcon({ path: iconPaths(on) });
-  } catch (e) {
-    console.warn('Could not update icon:', e);
+  } catch (error) {
+    console.warn('Could not update icon:', error);
   }
 }
 
-// Der Zustand liegt im Storage; alle Twitch-Tabs reagieren über storage.onChanged
+// Every Twitch tab follows the stored state through storage.onChanged.
 async function toggle() {
-  const on = !(await getState());
-  await chrome.storage.sync.set({ [KEY]: on });
+  const on = !(await isChatBelow());
+  await chrome.storage.sync.set({ chatBelow: on });
   updateIcon(on);
 }
 
-// ---- Context menu ----------------------------------------------------
+// Context menu
+const HEADER_ITEM_PREFIX = 'header-';
+
 async function createMenu() {
-  const settings = await chrome.storage.sync.get(DEFAULTS);
+  const settings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
   await new Promise((resolve) => chrome.contextMenus.removeAll(resolve));
   chrome.contextMenus.create({ id: 'header', title: chrome.i18n.getMessage('menuHeader'), contexts: ['action'] });
-  HEADER_MODES.forEach((mode) => {
+  for (const mode of HEADER_MODES) {
     chrome.contextMenus.create({
-      id: `header-${mode}`,
+      id: HEADER_ITEM_PREFIX + mode,
       parentId: 'header',
       type: 'radio',
       title: chrome.i18n.getMessage(`menuHeader_${mode}`),
-      checked: settings[HEADER_KEY] === mode,
+      checked: settings.headerMode === mode,
       contexts: ['action'],
     });
-  });
+  }
   chrome.contextMenus.create({
-    id: SIDEBAR_KEY,
+    id: 'hideSidebar',
     type: 'checkbox',
     title: chrome.i18n.getMessage('menuHideSidebar'),
-    checked: !!settings[SIDEBAR_KEY],
+    checked: !!settings.hideSidebar,
     contexts: ['action'],
   });
 }
 
+// Callbacks instead of promises, which contextMenus only returns in newer browser versions.
 function updateMenuItem(id, checked) {
   chrome.contextMenus.update(id, { checked }, () => void chrome.runtime.lastError);
 }
 
 chrome.contextMenus.onClicked.addListener((info) => {
   const id = String(info.menuItemId);
-  if (id.startsWith('header-')) {
-    chrome.storage.sync.set({ [HEADER_KEY]: id.slice('header-'.length) });
-  } else if (id === SIDEBAR_KEY) {
-    chrome.storage.sync.set({ [SIDEBAR_KEY]: !!info.checked });
+  if (id.startsWith(HEADER_ITEM_PREFIX)) {
+    chrome.storage.sync.set({ headerMode: id.slice(HEADER_ITEM_PREFIX.length) });
+  } else if (id === 'hideSidebar') {
+    chrome.storage.sync.set({ hideSidebar: !!info.checked });
   }
 });
 
-// ---- Events ----------------------------------------------------------
+// Events
 chrome.action.onClicked.addListener(toggle);
 
 chrome.commands.onCommand.addListener((command) => {
@@ -89,13 +89,11 @@ chrome.runtime.onMessage.addListener((message, sender) => {
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'sync') return;
-  if (changes[KEY]) updateIcon(!!changes[KEY].newValue);
-  if (changes[HEADER_KEY]) {
-    updateMenuItem(`header-${changes[HEADER_KEY].newValue ?? 'normal'}`, true);
+  if (changes.chatBelow) updateIcon(!!changes.chatBelow.newValue);
+  if (changes.headerMode) {
+    updateMenuItem(HEADER_ITEM_PREFIX + (changes.headerMode.newValue ?? DEFAULT_SETTINGS.headerMode), true);
   }
-  if (changes[SIDEBAR_KEY]) {
-    updateMenuItem(SIDEBAR_KEY, !!changes[SIDEBAR_KEY].newValue);
-  }
+  if (changes.hideSidebar) updateMenuItem('hideSidebar', !!changes.hideSidebar.newValue);
 });
 
 chrome.runtime.onInstalled.addListener(() => {

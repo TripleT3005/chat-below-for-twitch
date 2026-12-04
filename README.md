@@ -65,7 +65,7 @@ Permissions: `storage` to remember the settings, `contextMenus` for the right-cl
 <!-- web:skip -->
 
 ### Building
-The extension needs no build step; the release ZIP contains `manifest.json`, `background.js`, `content.js`, `content.css`, `icons`, `_locales` and `LICENSE`. For the checks install the development tools with `npm ci` (current Node.js LTS); `npm run format:check`, `npm run lint` and `npm test` check formatting, lint and tests, `npm run format` fixes the formatting. None of these tools is part of the extension.
+The extension needs no build step; the release ZIP contains `manifest.json`, `settings.js`, `background.js`, `content.js`, `content.css`, `icons`, `_locales` and `LICENSE`. For the checks install the development tools with `npm ci` (current Node.js LTS); `npm run format:check`, `npm run lint` and `npm test` check formatting, lint and tests, `npm run format` fixes the formatting. None of these tools is part of the extension.
 
 The logo in [`assets/icons`](assets/icons) (ICO and PNG in all common sizes) is generated from `icon.svg` with [`render-icons.mjs`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/render-icons.mjs), which needs Node.js and Edge or Chrome: `node render-icons.mjs assets/icons`. The README, the project page and the release announcement use it; the extension itself keeps its own on and off icons in `icons`.
 
@@ -139,7 +139,7 @@ Berechtigungen: `storage`, um die Einstellungen zu speichern, `contextMenus` fü
 <!-- web:skip -->
 
 ### Bauen
-Die Erweiterung braucht keinen Build-Schritt; die Release-ZIP enthält `manifest.json`, `background.js`, `content.js`, `content.css`, `icons`, `_locales` und `LICENSE`. Für die Prüfungen die Entwicklungswerkzeuge mit `npm ci` installieren (aktuelle Node.js-LTS); `npm run format:check`, `npm run lint` und `npm test` prüfen Formatierung, Lint und Tests, `npm run format` korrigiert die Formatierung. Keines dieser Werkzeuge ist Teil der Erweiterung.
+Die Erweiterung braucht keinen Build-Schritt; die Release-ZIP enthält `manifest.json`, `settings.js`, `background.js`, `content.js`, `content.css`, `icons`, `_locales` und `LICENSE`. Für die Prüfungen die Entwicklungswerkzeuge mit `npm ci` installieren (aktuelle Node.js-LTS); `npm run format:check`, `npm run lint` und `npm test` prüfen Formatierung, Lint und Tests, `npm run format` korrigiert die Formatierung. Keines dieser Werkzeuge ist Teil der Erweiterung.
 
 Das Logo in [`assets/icons`](assets/icons) (ICO und PNG in allen gängigen Größen) entsteht aus `icon.svg` mit [`render-icons.mjs`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/render-icons.mjs), das Node.js und Edge oder Chrome braucht: `node render-icons.mjs assets/icons`. README, Projektseite und Release-Ankündigung nutzen es; die Erweiterung selbst behält ihre eigenen An- und Aus-Icons in `icons`.
 

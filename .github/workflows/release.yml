@@ -63,7 +63,7 @@ jobs:
       - name: Package
         run: |
           mkdir dist
-          zip -r "dist/chat-below-for-twitch-$VERSION.zip" manifest.json background.js content.js content.css icons _locales LICENSE
+          zip -r "dist/chat-below-for-twitch-$VERSION.zip" manifest.json settings.js background.js content.js content.css icons _locales LICENSE
 
       - name: Check package contents
         run: |
