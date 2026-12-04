@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 
 ## [Unreleased]
 
+### English
+
+#### Changed
+- The extension declares Chrome and Edge 105 as the minimum version, the first one with all the features it uses. Older browsers no longer offer to install it instead of running it with a broken layout.
+
+### Deutsch
+
+#### Geändert
+- Die Erweiterung gibt Chrome und Edge 105 als Mindestversion an, die erste mit allen Funktionen, die sie nutzt. Ältere Browser bieten sie nicht mehr zur Installation an, statt sie mit fehlerhaftem Layout auszuführen.
+
 ## [1.4.8] – 2026-10-24
 
 ### English
