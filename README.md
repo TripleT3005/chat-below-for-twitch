@@ -34,6 +34,8 @@ Useful when the monitor is split into two or three windows side by side.
 - **Chrome:** [Chrome Web Store](https://chromewebstore.google.com/detail/chat-below-for-twitch/jfdcnglmpjdiofdlapohkchhhmkjffog)
 - **Edge:** Edge Add-ons (coming soon)
 
+Requires Chrome or Edge 105 or later.
+
 Manual install from ZIP:
 1. Download the latest ZIP from [Releases](../../releases) and extract it
 2. Open `chrome://extensions` (Edge: `edge://extensions`)
@@ -109,6 +111,8 @@ Praktisch, wenn der Monitor in zwei oder drei Fenster nebeneinander aufgeteilt i
 ### Installation
 - **Chrome:** [Chrome Web Store](https://chromewebstore.google.com/detail/chat-below-for-twitch/jfdcnglmpjdiofdlapohkchhhmkjffog)
 - **Edge:** Edge Add-ons (bald verfügbar)
+
+Voraussetzung: Chrome oder Edge ab Version 105.
 
 Manuelle Installation aus der ZIP-Datei:
 1. Die neueste ZIP-Datei unter [Releases](../../releases) herunterladen und entpacken
