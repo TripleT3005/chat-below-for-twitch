@@ -6,6 +6,8 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 
 ## [Unreleased]
 
+## [1.4.9] – 2026-12-04
+
 ### English
 
 #### Changed
