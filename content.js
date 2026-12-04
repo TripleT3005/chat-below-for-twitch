@@ -1,23 +1,36 @@
 (() => {
   'use strict';
 
-  const KEY = 'chatBelow';
-  const RATIO_KEY = 'videoHeightRatio';
-  const HEADER_KEY = 'headerMode';
-  const SIDEBAR_KEY = 'hideSidebar';
+  // Constants
   const DEFAULT_CHAT_HEIGHT = 150;
   const FALLBACK_HEADER_HEIGHT = 40;
   const MIN_VIDEO_HEIGHT = 120;
   const DIVIDER_HEIGHT = 8;
   const ASPECT_RATIO = 16 / 9;
+  // Twitch can show the theatre class for a moment, e.g. while it leaves fullscreen; only act once it stays.
+  const THEATRE_GRACE_MS = 1000;
+  // Twitch needs a moment to apply the click; clicking again before that would toggle back.
+  const THEATRE_CLICK_COOLDOWN_MS = 1500;
+  // Twitch only measures the player again on a window resize, so the layout change sends a few.
+  const RESIZE_NUDGE_DELAYS_MS = [0, 150, 500];
+  // Twitch sometimes moves the player with a transform only, which no observer reports.
+  const SAFETY_UPDATE_INTERVAL_MS = 500;
+
   const CHAT_COLUMN = '.channel-root__right-column';
   const CONTROLS = '.player-controls__right-control-group';
   const SCROLLER = '[data-a-target="root-scroller"], .root-scrollable__content';
+  const CHAT_AREAS = '.chat-room, .stream-chat, .video-chat';
   const root = document.documentElement;
-  let active = false;
-  let videoRatio = null;
 
-  // ---- Button ----------------------------------------------------------
+  // State
+  let active = false;
+  let pageActive = false;
+  let videoRatio = null;
+  let displayOptions = { headerMode: DEFAULT_SETTINGS.headerMode, hideSidebar: DEFAULT_SETTINGS.hideSidebar };
+
+  root.style.setProperty('--cbt-divider-h', DIVIDER_HEIGHT + 'px');
+
+  // Button
   const btn = document.createElement('button');
   btn.id = 'cbt-toggle';
   btn.type = 'button';
@@ -50,7 +63,7 @@
     }
   }
 
-  // Bevorzugt in der Player-Leiste, sonst als schwebender Button
+  // The player's control bar is not there on every page, so the button floats as a fallback.
   function placeButton() {
     const group = document.querySelector(CONTROLS);
     if (group) {
@@ -68,7 +81,7 @@
     renderButton();
   }
 
-  // ---- Divider ---------------------------------------------------------
+  // Divider
   const divider = document.createElement('div');
   divider.id = 'cbt-divider';
   divider.title = chrome.i18n.getMessage('dividerTitle');
@@ -103,7 +116,7 @@
     if (!dragging) return;
     dragging = false;
     divider.classList.remove('cbt-dragging');
-    chrome.storage.sync.set({ [RATIO_KEY]: videoRatio }).catch(() => {});
+    chrome.storage.sync.set({ videoHeightRatio: videoRatio }).catch(() => {});
   }
 
   divider.addEventListener('pointerup', endDrag);
@@ -112,14 +125,14 @@
   divider.addEventListener('dblclick', () => {
     videoRatio = null;
     scheduleUpdate();
-    chrome.storage.sync.remove(RATIO_KEY).catch(() => {});
+    chrome.storage.sync.remove('videoHeightRatio').catch(() => {});
   });
 
-  // ---- Theatre mode ----------------------------------------------------
-  const THEATRE_GRACE = 1000;
+  // Theatre mode
   let theatreLeftAt = 0;
   let theatreSeenAt = 0;
 
+  // Twitch's button has no stable attribute, but its label contains the Alt+T shortcut.
   function theatreButton() {
     return [...document.querySelectorAll('.player-controls button')].find((b) =>
       /alt\s*\+\s*t/i.test(b.getAttribute('aria-label') || ''),
@@ -133,9 +146,10 @@
       theatreSeenAt = 0;
       return;
     }
-    if (!theatreSeenAt) theatreSeenAt = Date.now();
-    if (Date.now() - theatreSeenAt < THEATRE_GRACE || Date.now() - theatreLeftAt < 1500) return;
-    theatreLeftAt = Date.now();
+    const now = Date.now();
+    if (!theatreSeenAt) theatreSeenAt = now;
+    if (now - theatreSeenAt < THEATRE_GRACE_MS || now - theatreLeftAt < THEATRE_CLICK_COOLDOWN_MS) return;
+    theatreLeftAt = now;
     button.click();
   }
 
@@ -150,17 +164,20 @@
     true,
   );
 
-  // ---- Layout ----------------------------------------------------------
+  // Page
+  function isStreamPage() {
+    return !!document.querySelector('.channel-root--watch');
+  }
+
+  function findPlayer() {
+    return document.querySelector('.persistent-player') || document.querySelector('video');
+  }
+
   function minChatHeight() {
     const header = document.querySelector(CHAT_COLUMN + ' .stream-chat-header');
     return header ? Math.ceil(header.getBoundingClientRect().height) : FALLBACK_HEADER_HEIGHT;
   }
 
-  function isStreamPage() {
-    return !!document.querySelector('.channel-root--watch');
-  }
-
-  let pageActive = false;
   function syncPageState() {
     const next = active && isStreamPage() && !document.fullscreenElement;
     if (next === pageActive) return;
@@ -169,12 +186,8 @@
     nudgeLayout();
   }
 
-  function findPlayer() {
-    return document.querySelector('.persistent-player') || document.querySelector('video');
-  }
-
-  // Elemente zwischen Chat und Spalte markieren, damit sie die volle Breite nutzen
-  function markChain(col) {
+  // Twitch's elements have no stable class names, so the ones the stylesheet needs are marked here.
+  function markChatChain(col) {
     let el = col.querySelector('.stream-chat, .video-chat');
     while (el && el !== col) {
       if (!el.hasAttribute('data-cbt-fill')) el.setAttribute('data-cbt-fill', '');
@@ -196,7 +209,7 @@
     if (!el.hasAttribute('data-cbt-preview')) el.setAttribute('data-cbt-preview', '');
   }
 
-  // Fallback: Einklappen-Knopf über das Label finden (falls sich data-a-target ändert)
+  // Fallback in case Twitch changes the data-a-target the stylesheet hides the collapse button by.
   function hideCollapseButton() {
     const area = document.querySelector('.right-column') || document;
     area.querySelectorAll('button[aria-label]').forEach((b) => {
@@ -204,55 +217,6 @@
         b.setAttribute('data-cbt-hide', '');
       }
     });
-  }
-
-  // Video beobachten: ändert sich seine Größe (Spalte weg -> volle Breite), neu berechnen
-  const resizeObs = new ResizeObserver(() => scheduleUpdate());
-  let observedPlayer = null;
-  function observePlayer(p) {
-    if (observedPlayer === p) return;
-    resizeObs.disconnect();
-    if (p) resizeObs.observe(p);
-    observedPlayer = p;
-  }
-
-  function update() {
-    placeButton();
-    const player = findPlayer();
-    observePlayer(player);
-    syncPageState();
-    if (!pageActive || !player) return;
-    leaveTheatreMode();
-
-    // Seite oben festhalten, damit die Video-Unterkante stabil bleibt
-    const scroller = document.querySelector(SCROLLER);
-    if (scroller && scroller.scrollTop !== 0) scroller.scrollTop = 0;
-
-    // Verfügbare Breite = Breite des Seitenbereichs (ohne Seitenleiste)
-    const avail = scroller ? scroller.clientWidth : 0;
-    const playerTop = player.getBoundingClientRect().top;
-    const chatHeight = videoRatio ? minChatHeight() : DEFAULT_CHAT_HEIGHT;
-    let maxHeight = window.innerHeight - playerTop - DIVIDER_HEIGHT - chatHeight;
-    if (videoRatio) maxHeight = Math.min(maxHeight, videoRatio * window.innerHeight);
-    maxHeight = Math.max(MIN_VIDEO_HEIGHT, maxHeight);
-    if (avail > 0) {
-      const width = Math.round(Math.min(avail, maxHeight * ASPECT_RATIO));
-      root.style.setProperty('--cbt-w', width + 'px');
-      root.style.setProperty('--cbt-left', Math.round((avail - width) / 2) + 'px');
-    }
-
-    const bottom = Math.round(player.getBoundingClientRect().bottom);
-    const top = Math.max(0, Math.min(bottom, window.innerHeight - chatHeight - DIVIDER_HEIGHT));
-    root.style.setProperty('--cbt-top', top + 'px');
-    placeDivider();
-
-    const col = document.querySelector(CHAT_COLUMN);
-    if (col) {
-      markChain(col);
-      markStreamPreview(col);
-    }
-    hideCollapseButton();
-    markPageFrame();
   }
 
   function markPageFrame() {
@@ -267,25 +231,79 @@
     if (!el.hasAttribute('data-cbt-sidebar')) el.setAttribute('data-cbt-sidebar', '');
   }
 
-  // Twitch vermisst den Player nur bei einem Fenster-resize neu.
-  // Nach dem Umschalten (Platz der Chat-Spalte frei/belegt) deshalb selbst anstoßen.
+  // Layout
+  const resizeObserver = new ResizeObserver(() => scheduleUpdate());
+  let observedPlayer = null;
+
+  // The player grows once the chat column is gone, which changes the layout again.
+  function observePlayer(player) {
+    if (observedPlayer === player) return;
+    resizeObserver.disconnect();
+    if (player) resizeObserver.observe(player);
+    observedPlayer = player;
+  }
+
+  function update() {
+    placeButton();
+    const player = findPlayer();
+    observePlayer(player);
+    syncPageState();
+    if (!pageActive || !player) return;
+    leaveTheatreMode();
+
+    // Scrolling would move the bottom edge of the video the chat is placed at.
+    const scroller = document.querySelector(SCROLLER);
+    if (scroller && scroller.scrollTop !== 0) scroller.scrollTop = 0;
+
+    const availableWidth = scroller ? scroller.clientWidth : 0;
+    const playerTop = player.getBoundingClientRect().top;
+    const chatHeight = videoRatio ? minChatHeight() : DEFAULT_CHAT_HEIGHT;
+    let maxHeight = window.innerHeight - playerTop - DIVIDER_HEIGHT - chatHeight;
+    if (videoRatio) maxHeight = Math.min(maxHeight, videoRatio * window.innerHeight);
+    maxHeight = Math.max(MIN_VIDEO_HEIGHT, maxHeight);
+    if (availableWidth > 0) {
+      const width = Math.round(Math.min(availableWidth, maxHeight * ASPECT_RATIO));
+      root.style.setProperty('--cbt-w', width + 'px');
+      root.style.setProperty('--cbt-left', Math.round((availableWidth - width) / 2) + 'px');
+    }
+
+    const bottom = Math.round(player.getBoundingClientRect().bottom);
+    const top = Math.max(0, Math.min(bottom, window.innerHeight - chatHeight - DIVIDER_HEIGHT));
+    root.style.setProperty('--cbt-top', top + 'px');
+    placeDivider();
+
+    const col = document.querySelector(CHAT_COLUMN);
+    if (col) {
+      markChatChain(col);
+      markStreamPreview(col);
+    }
+    hideCollapseButton();
+    markPageFrame();
+  }
+
   function nudgeLayout() {
-    [0, 150, 500].forEach((ms) => setTimeout(() => window.dispatchEvent(new Event('resize')), ms));
+    RESIZE_NUDGE_DELAYS_MS.forEach((ms) => setTimeout(() => window.dispatchEvent(new Event('resize')), ms));
   }
 
-  function headerMode() {
-    if (document.body.classList.contains('cbt-header-hidden')) return 'hidden';
-    if (document.body.classList.contains('cbt-header-transparent')) return 'transparent';
-    return 'normal';
+  let updateQueued = false;
+  function scheduleUpdate() {
+    if (updateQueued) return;
+    updateQueued = true;
+    requestAnimationFrame(() => {
+      updateQueued = false;
+      update();
+    });
   }
 
-  function applyDisplayOptions(settings) {
-    const mode = settings[HEADER_KEY];
-    document.body.classList.toggle('cbt-header-hidden', mode === 'hidden');
-    document.body.classList.toggle('cbt-header-transparent', mode === 'transparent');
-    document.body.classList.toggle('cbt-sidebar-hidden', !!settings[SIDEBAR_KEY]);
+  // Display options
+  function applyDisplayOptions(options) {
+    displayOptions = { ...displayOptions, ...options };
+    document.body.classList.toggle('cbt-header-hidden', displayOptions.headerMode === 'hidden');
+    document.body.classList.toggle('cbt-header-transparent', displayOptions.headerMode === 'transparent');
+    document.body.classList.toggle('cbt-sidebar-hidden', !!displayOptions.hideSidebar);
   }
 
+  // Switching
   function apply() {
     syncPageState();
     update();
@@ -296,69 +314,55 @@
   function toggle() {
     active = !active;
     apply();
-    chrome.storage.sync.set({ [KEY]: active }).catch(() => {});
+    chrome.storage.sync.set({ chatBelow: active }).catch(() => {});
   }
 
-  // Updates gebündelt pro Frame
-  let queued = false;
-  function scheduleUpdate() {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(() => {
-      queued = false;
-      update();
-    });
-  }
-
+  // Page events
   window.addEventListener('resize', scheduleUpdate);
   document.addEventListener('fullscreenchange', () => {
     if (active) apply();
   });
 
-  // Twitch ist eine SPA; Änderungen im Chat selbst ignorieren (sehr häufig)
+  // Twitch is a single-page app; changes inside the chat are very frequent and do not affect the layout.
   new MutationObserver((mutations) => {
     const relevant = mutations.some((m) => {
-      const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-      return !(el && el.closest && el.closest('.chat-room, .stream-chat, .video-chat'));
+      const el = m.target.nodeType === Node.ELEMENT_NODE ? m.target : m.target.parentElement;
+      return !el?.closest(CHAT_AREAS);
     });
     if (relevant) scheduleUpdate();
   }).observe(document.body, { childList: true, subtree: true });
 
-  // Sicherheitsnetz: Twitch verschiebt den Player teils nur per transform
   setInterval(() => {
     if (active) update();
-  }, 500);
+  }, SAFETY_UPDATE_INTERVAL_MS);
 
-  // ---- Sync mit Storage (Toolbar-Icon, Tastenkürzel, andere Tabs) ------
+  // Storage sync with the toolbar icon, the keyboard shortcut and other tabs
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'sync') return;
-    if (changes[RATIO_KEY] && !dragging) {
-      videoRatio = changes[RATIO_KEY].newValue ?? null;
+    if (changes.videoHeightRatio && !dragging) {
+      videoRatio = changes.videoHeightRatio.newValue ?? null;
       scheduleUpdate();
     }
-    if (changes[HEADER_KEY] || changes[SIDEBAR_KEY]) {
-      applyDisplayOptions({
-        [HEADER_KEY]: changes[HEADER_KEY] ? changes[HEADER_KEY].newValue : headerMode(),
-        [SIDEBAR_KEY]: changes[SIDEBAR_KEY]
-          ? changes[SIDEBAR_KEY].newValue
-          : document.body.classList.contains('cbt-sidebar-hidden'),
-      });
+    if (changes.headerMode || changes.hideSidebar) {
+      const options = {};
+      if (changes.headerMode) options.headerMode = changes.headerMode.newValue;
+      if (changes.hideSidebar) options.hideSidebar = changes.hideSidebar.newValue;
+      applyDisplayOptions(options);
       if (active) nudgeLayout();
     }
-    if (changes[KEY] && !!changes[KEY].newValue !== active) {
-      active = !!changes[KEY].newValue;
+    if (changes.chatBelow && !!changes.chatBelow.newValue !== active) {
+      active = !!changes.chatBelow.newValue;
       apply();
     }
   });
 
-  chrome.storage.sync
-    .get({ [KEY]: false, [RATIO_KEY]: null, [HEADER_KEY]: 'normal', [SIDEBAR_KEY]: false })
-    .then((r) => {
-      active = !!r[KEY];
-      videoRatio = r[RATIO_KEY];
-      applyDisplayOptions(r);
-      apply();
-    });
+  // Start
+  chrome.storage.sync.get(DEFAULT_SETTINGS).then((settings) => {
+    active = !!settings.chatBelow;
+    videoRatio = settings.videoHeightRatio;
+    applyDisplayOptions({ headerMode: settings.headerMode, hideSidebar: settings.hideSidebar });
+    apply();
+  });
 
   placeButton();
 })();

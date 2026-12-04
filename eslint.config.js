@@ -6,10 +6,22 @@ export default [
 
   // Extension
   {
-    files: ['background.js', 'content.js', 'store/**/*.js'],
+    files: ['settings.js', 'background.js', 'content.js', 'store/**/*.js'],
     languageOptions: {
       sourceType: 'script',
       globals: { ...globals.browser, ...globals.webextensions },
+    },
+  },
+  {
+    files: ['background.js'],
+    languageOptions: {
+      globals: { ...globals.serviceworker },
+    },
+  },
+  {
+    files: ['background.js', 'content.js'],
+    languageOptions: {
+      globals: { DEFAULT_SETTINGS: 'readonly', HEADER_MODES: 'readonly' },
     },
   },
 
