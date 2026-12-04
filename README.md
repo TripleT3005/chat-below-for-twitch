@@ -65,7 +65,7 @@ Permissions: `storage` to remember the settings, `contextMenus` for the right-cl
 <!-- web:skip -->
 
 ### Building
-The extension needs no build step; the release ZIP contains `manifest.json`, `background.js`, `content.js`, `content.css`, `icons`, `_locales` and `LICENSE`. For the checks install the development tools with `npm ci` (Node.js 24); `npm run format:check`, `npm run lint` and `npm test` check formatting, lint and tests, `npm run format` fixes the formatting. None of these tools is part of the extension.
+The extension needs no build step; the release ZIP contains `manifest.json`, `background.js`, `content.js`, `content.css`, `icons`, `_locales` and `LICENSE`. For the checks install the development tools with `npm ci` (current Node.js LTS); `npm run format:check`, `npm run lint` and `npm test` check formatting, lint and tests, `npm run format` fixes the formatting. None of these tools is part of the extension.
 
 The logo in [`assets/icons`](assets/icons) (ICO and PNG in all common sizes) is generated from `icon.svg` with [`render-icons.mjs`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/render-icons.mjs), which needs Node.js and Edge or Chrome: `node render-icons.mjs assets/icons`. The README, the project page and the release announcement use it; the extension itself keeps its own on and off icons in `icons`.
 
@@ -76,7 +76,7 @@ A release is created automatically when a new version in `manifest.json` reaches
 ### License
 [MIT](LICENSE)
 
-The extension contains no third-party code; ESLint and Prettier are only used during development. A test in [`tests/licenses.test.mjs`](tests/licenses.test.mjs) fails if a dependency that ships with the extension uses a license that is not on the allow list.
+The extension contains no third-party code; ESLint and Prettier are only used during development. The release ZIP contains only the files of the extension listed under Building, so no package from `node_modules` is shipped.
 
 ## Deutsch
 
@@ -139,7 +139,7 @@ Berechtigungen: `storage`, um die Einstellungen zu speichern, `contextMenus` fü
 <!-- web:skip -->
 
 ### Bauen
-Die Erweiterung braucht keinen Build-Schritt; die Release-ZIP enthält `manifest.json`, `background.js`, `content.js`, `content.css`, `icons`, `_locales` und `LICENSE`. Für die Prüfungen die Entwicklungswerkzeuge mit `npm ci` installieren (Node.js 24); `npm run format:check`, `npm run lint` und `npm test` prüfen Formatierung, Lint und Tests, `npm run format` korrigiert die Formatierung. Keines dieser Werkzeuge ist Teil der Erweiterung.
+Die Erweiterung braucht keinen Build-Schritt; die Release-ZIP enthält `manifest.json`, `background.js`, `content.js`, `content.css`, `icons`, `_locales` und `LICENSE`. Für die Prüfungen die Entwicklungswerkzeuge mit `npm ci` installieren (aktuelle Node.js-LTS); `npm run format:check`, `npm run lint` und `npm test` prüfen Formatierung, Lint und Tests, `npm run format` korrigiert die Formatierung. Keines dieser Werkzeuge ist Teil der Erweiterung.
 
 Das Logo in [`assets/icons`](assets/icons) (ICO und PNG in allen gängigen Größen) entsteht aus `icon.svg` mit [`render-icons.mjs`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/render-icons.mjs), das Node.js und Edge oder Chrome braucht: `node render-icons.mjs assets/icons`. README, Projektseite und Release-Ankündigung nutzen es; die Erweiterung selbst behält ihre eigenen An- und Aus-Icons in `icons`.
 
@@ -150,4 +150,4 @@ Ein Release entsteht automatisch, sobald eine neue Version in `manifest.json` au
 ### Lizenz
 [MIT](LICENSE)
 
-Die Erweiterung enthält keinen fremden Code; ESLint und Prettier dienen nur der Entwicklung. Ein Test in [`tests/licenses.test.mjs`](tests/licenses.test.mjs) schlägt fehl, wenn eine Abhängigkeit, die mit der Erweiterung ausgeliefert wird, eine Lizenz verwendet, die nicht auf der Liste erlaubter Lizenzen steht.
+Die Erweiterung enthält keinen fremden Code; ESLint und Prettier dienen nur der Entwicklung. Die Release-ZIP enthält nur die unter Bauen genannten Dateien der Erweiterung, kein Paket aus `node_modules` wird mitgeliefert.

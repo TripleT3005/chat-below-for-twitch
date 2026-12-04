@@ -1,28 +1,35 @@
 name: CI
 
 on:
+  pull_request:
   push:
     branches: [main]
-  pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: lts/*
           cache: npm
 
       - name: Install
         run: npm ci
 
-      - name: Format
+      - name: Check formatting
         run: npm run format:check
 
       - name: Lint
