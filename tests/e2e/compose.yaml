@@ -1,0 +1,23 @@
+name: chat-below-for-twitch
+
+services:
+  e2e:
+    image: node:lts-bookworm
+    container_name: chat-below-for-twitch-e2e
+    working_dir: /work
+    init: true
+    shm_size: 1gb
+    volumes:
+      - ../..:/work
+      - node-modules:/work/node_modules
+    environment:
+      EXTENSION_DIR: ${EXTENSION_DIR:-/work}
+      CHANNEL: ${CHANNEL:-}
+      MEASURE_SECONDS: ${MEASURE_SECONDS:-20}
+    command: >-
+      bash -c "npm ci --no-audit --no-fund
+      && npx playwright install --with-deps chromium
+      && npm run test:e2e"
+
+volumes:
+  node-modules:

@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
+  { ignores: ['tests/e2e/output/'] },
   js.configs.recommended,
 
   // Extension
@@ -30,6 +31,14 @@ export default [
     files: ['eslint.config.js', 'tests/**/*.mjs'],
     languageOptions: {
       globals: globals.node,
+    },
+  },
+
+  // Code that Playwright runs in the page or the service worker
+  {
+    files: ['tests/e2e/**/*.mjs'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser, ...globals.webextensions },
     },
   },
 ];
