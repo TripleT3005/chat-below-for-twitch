@@ -69,7 +69,7 @@ The extension needs no build step; the release ZIP contains `manifest.json`, `ba
 
 The logo in [`assets/icons`](assets/icons) (ICO and PNG in all common sizes) is generated from `icon.svg` with [`render-icons.mjs`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/render-icons.mjs), which needs Node.js and Edge or Chrome: `node render-icons.mjs assets/icons`. The README, the project page and the release announcement use it; the extension itself keeps its own on and off icons in `icons`.
 
-A release is created automatically when a new version in `manifest.json` reaches `main`. Each version needs a section with English and German notes in [CHANGELOG.md](CHANGELOG.md), which becomes the release notes; tests and pipeline fail without it. Changes without a new version are collected under `[Unreleased]`; a release fails while that section still has entries.
+A release is created automatically when a new version in `manifest.json` reaches `main`. Each version needs a section with English and German notes in [CHANGELOG.md](CHANGELOG.md), which becomes the release notes; tests and pipeline fail without it. Changes without a new version are collected under `[Unreleased]`; a release fails while that section still has entries. Every release ZIP comes with a `.sha256` file, a VirusTotal scan link in the release notes and a build provenance attestation, which `gh attestation verify chat-below-for-twitch-<version>.zip --repo TripleT3005/chat-below-for-twitch` checks.
 
 <!-- /web:skip -->
 
@@ -143,7 +143,7 @@ Die Erweiterung braucht keinen Build-Schritt; die Release-ZIP enthält `manifest
 
 Das Logo in [`assets/icons`](assets/icons) (ICO und PNG in allen gängigen Größen) entsteht aus `icon.svg` mit [`render-icons.mjs`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/render-icons.mjs), das Node.js und Edge oder Chrome braucht: `node render-icons.mjs assets/icons`. README, Projektseite und Release-Ankündigung nutzen es; die Erweiterung selbst behält ihre eigenen An- und Aus-Icons in `icons`.
 
-Ein Release entsteht automatisch, sobald eine neue Version in `manifest.json` auf `main` landet. Jede Version braucht einen Abschnitt mit englischen und deutschen Notizen in [CHANGELOG.md](CHANGELOG.md), der zu den Release-Notizen wird; ohne ihn schlagen Tests und Pipeline fehl. Änderungen ohne neue Version stehen unter `[Unreleased]`; ein Release schlägt fehl, solange dieser Abschnitt noch Einträge hat.
+Ein Release entsteht automatisch, sobald eine neue Version in `manifest.json` auf `main` landet. Jede Version braucht einen Abschnitt mit englischen und deutschen Notizen in [CHANGELOG.md](CHANGELOG.md), der zu den Release-Notizen wird; ohne ihn schlagen Tests und Pipeline fehl. Änderungen ohne neue Version stehen unter `[Unreleased]`; ein Release schlägt fehl, solange dieser Abschnitt noch Einträge hat. Jede Release-ZIP hat eine `.sha256`-Datei, einen VirusTotal-Link in den Release-Notizen und einen Herkunftsnachweis, den `gh attestation verify chat-below-for-twitch-<Version>.zip --repo TripleT3005/chat-below-for-twitch` prüft.
 
 <!-- /web:skip -->
 
