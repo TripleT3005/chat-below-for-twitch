@@ -11,7 +11,17 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const EXTENSION_DIR = resolve(process.env.EXTENSION_DIR || ROOT);
 const OUTPUT_DIR = join(ROOT, 'tests', 'e2e', 'output');
 const VIEWPORT = { width: 1280, height: 800 };
-const MEASURE_SECONDS = Number(process.env.MEASURE_SECONDS || 20);
+const MEASURE_SECONDS = Number(process.env.MEASURE_SECONDS || 10);
+const MEASURE_ROUNDS = Number(process.env.MEASURE_ROUNDS || 4);
+// Switching sends resize events and Twitch resizes the player; that work is not the steady cost of a mode.
+const MEASURE_WARMUP_MS = 3000;
+const METRICS = {
+  scriptMs: { name: 'ScriptDuration', scale: 1000 },
+  layoutMs: { name: 'LayoutDuration', scale: 1000 },
+  styleMs: { name: 'RecalcStyleDuration', scale: 1000 },
+  layouts: { name: 'LayoutCount', scale: 1 },
+  styleRecalcs: { name: 'RecalcStyleCount', scale: 1 },
+};
 const CHANNEL_CANDIDATES = 5;
 const TOLERANCE = 2;
 
@@ -104,23 +114,48 @@ async function screenshot(name) {
 }
 
 // Measurement
-async function measure(seconds) {
+async function measure(chatBelow, seconds) {
+  await setSettings({ chatBelow });
+  await page.waitForTimeout(MEASURE_WARMUP_MS);
   const session = await context.newCDPSession(page);
   await session.send('Performance.enable');
+  await session.send('Profiler.enable');
   const read = async () =>
     Object.fromEntries((await session.send('Performance.getMetrics')).metrics.map(({ name, value }) => [name, value]));
   const start = await read();
+  await session.send('Profiler.start');
   await page.waitForTimeout(seconds * 1000);
+  const { profile } = await session.send('Profiler.stop');
   const end = await read();
   await session.detach();
-  const perSecond = (name) => (end[name] - start[name]) / seconds;
   return {
-    scriptMs: perSecond('ScriptDuration') * 1000,
-    layoutMs: perSecond('LayoutDuration') * 1000,
-    styleMs: perSecond('RecalcStyleDuration') * 1000,
-    layouts: perSecond('LayoutCount'),
-    styleRecalcs: perSecond('RecalcStyleCount'),
+    ...Object.fromEntries(
+      Object.entries(METRICS).map(([key, { name, scale }]) => [key, ((end[name] - start[name]) / seconds) * scale]),
+    ),
+    extensionMs: extensionTime(profile) / seconds,
   };
+}
+
+// Twitch's own script time varies with the stream, so the profiler isolates the time spent in the extension's code.
+function extensionTime(profile) {
+  const extensionNodes = new Set(
+    profile.nodes.filter((node) => node.callFrame.url.startsWith('chrome-extension://')).map((node) => node.id),
+  );
+  let microseconds = 0;
+  profile.samples.forEach((nodeId, index) => {
+    if (extensionNodes.has(nodeId)) microseconds += profile.timeDeltas[index + 1] ?? 0;
+  });
+  return microseconds / 1000;
+}
+
+function median(values) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function medians(samples) {
+  return Object.fromEntries(Object.keys(samples[0]).map((key) => [key, median(samples.map((sample) => sample[key]))]));
 }
 
 function formatMeasurement(label, values) {
@@ -220,12 +255,19 @@ test('the display options hide or overlay the header bar and hide the sidebar', 
 });
 
 test('measures the cost of the layout with and without the chat below the video', async () => {
-  const below = await measure(MEASURE_SECONDS);
-  await setSettings({ chatBelow: false });
-  await waitForLayout();
-  const right = await measure(MEASURE_SECONDS);
-  console.log(formatMeasurement('Chat below', below));
-  console.log(formatMeasurement('Chat right', right));
+  const samples = { below: [], right: [] };
+  for (let round = 1; round <= MEASURE_ROUNDS; round += 1) {
+    // Alternating the order keeps a change in chat activity from favouring one mode.
+    const order = round % 2 ? [true, false] : [false, true];
+    for (const chatBelow of order) {
+      const values = await measure(chatBelow, MEASURE_SECONDS);
+      const mode = chatBelow ? 'below' : 'right';
+      samples[mode].push(values);
+      console.log(formatMeasurement(`Round ${round}, chat ${mode}`, values));
+    }
+  }
+  console.log(formatMeasurement(`Median of ${MEASURE_ROUNDS} rounds, chat below`, medians(samples.below)));
+  console.log(formatMeasurement(`Median of ${MEASURE_ROUNDS} rounds, chat right`, medians(samples.right)));
 });
 
 test('turning it off restores the chat next to the video', async () => {

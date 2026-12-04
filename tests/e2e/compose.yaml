@@ -13,7 +13,8 @@ services:
     environment:
       EXTENSION_DIR: ${EXTENSION_DIR:-/work}
       CHANNEL: ${CHANNEL:-}
-      MEASURE_SECONDS: ${MEASURE_SECONDS:-20}
+      MEASURE_SECONDS: ${MEASURE_SECONDS:-10}
+      MEASURE_ROUNDS: ${MEASURE_ROUNDS:-4}
     command: >-
       bash -c "npm ci --no-audit --no-fund
       && npx playwright install --with-deps chromium
