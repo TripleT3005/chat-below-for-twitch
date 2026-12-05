@@ -31,20 +31,12 @@ jobs:
         with:
           persist-credentials: false
 
-      # release-version reads package.json but not the manifest of a browser extension,
-      # so the version from manifest.json is handed over in a temporary package.json.
-      - name: Hand over manifest version
-        id: manifest
-        run: |
-          mkdir -p "$RUNNER_TEMP/manifest"
-          jq '{version}' manifest.json > "$RUNNER_TEMP/manifest/package.json"
-          echo "path=$RUNNER_TEMP/manifest/package.json" >> "$GITHUB_OUTPUT"
-
       - name: Read version and check changelog
         id: version
         uses: TripleT3005/TripleT3005/actions/release-version@main
         with:
-          manifest-path: ${{ steps.manifest.outputs.path }}
+          manifest-path: manifest.json
+          changelog-format: 'true'
 
   build:
     needs: version

@@ -6,7 +6,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 
 ## [Unreleased]
 
-## [1.4.9] – 2026-12-04
+## [1.4.9] - 2026-12-04
 
 ### English
 
@@ -18,7 +18,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 #### Geändert
 - Die Erweiterung gibt Chrome und Edge 105 als Mindestversion an, die erste mit allen Funktionen, die sie nutzt. Ältere Browser bieten sie nicht mehr zur Installation an, statt sie mit fehlerhaftem Layout auszuführen.
 
-## [1.4.8] – 2026-10-24
+## [1.4.8] - 2026-10-24
 
 ### English
 
@@ -30,7 +30,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 #### Neu
 - Die Erweiterungsseite des Browsers zeigt einen Link „Website“ zu https://ckass.de/chat-below-for-twitch/.
 
-## [1.4.7] – 2026-10-24
+## [1.4.7] - 2026-10-24
 
 ### English
 
@@ -42,7 +42,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 #### Geändert
 - Das große Icon hat den Rand, den der Chrome Web Store erwartet, und wirkt so groß wie die Icons anderer Erweiterungen.
 
-## [1.4.6] – 2026-10-24
+## [1.4.6] - 2026-10-24
 
 ### English
 
@@ -62,7 +62,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 - Kanal-Unterseiten sind nicht mehr verschoben.
 - Vollbild aus dem Player funktioniert wieder, während der Chat unter dem Video steht.
 
-## [1.4.5] – 2026-10-24
+## [1.4.5] - 2026-10-24
 
 ### English
 
@@ -76,7 +76,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 - Der Kinomodus bringt das Layout nicht mehr durcheinander: Solange der Chat unter dem Video steht, wird er automatisch verlassen, sein Knopf und Alt+T sind dann abgeschaltet.
 - Im Vollbild des Players tritt die Erweiterung zurück und stellt ihr Layout danach wieder her.
 
-## [1.4.4] – 2026-10-24
+## [1.4.4] - 2026-10-24
 
 ### English
 
@@ -88,7 +88,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 #### Behoben
 - In Werbepausen behält die kleine Stream-Vorschau über dem Chat ihre normale Größe, statt auf die volle Breite gezogen zu werden.
 
-## [1.4.3] – 2026-10-24
+## [1.4.3] - 2026-10-24
 
 ### English
 
@@ -100,7 +100,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 #### Geändert
 - Das Lila des „Ein“-Icons weicht leicht von der Markenfarbe von Twitch ab.
 
-## [1.4.2] – 2026-10-24
+## [1.4.2] - 2026-10-24
 
 ### English
 
@@ -112,7 +112,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 #### Behoben
 - Die transparente Kopfzeile zeigt wieder das Video dahinter; seit 1.4.1 wirkte sie deckend und verdeckte den oberen Rand des Videos.
 
-## [1.4.1] – 2026-10-24
+## [1.4.1] - 2026-10-24
 
 ### English
 
@@ -126,7 +126,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 - Bei transparenter Kopfzeile bleibt die linke Seitenleiste darunter und überdeckt ihre Knöpfe nicht mehr.
 - Das Ausblenden der linken Seitenleiste funktioniert zuverlässiger.
 
-## [1.4.0] – 2026-10-24
+## [1.4.0] - 2026-10-24
 
 ### English
 
@@ -138,7 +138,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 #### Neu
 - Ein Rechtsklick auf das Erweiterungs-Icon blendet die Kopfzeile ein, aus oder macht sie transparent und blendet die linke Seitenleiste aus. Die Optionen gelten in allen Twitch-Tabs, solange der Chat unter dem Video steht.
 
-## [1.3.2] – 2026-10-24
+## [1.3.2] - 2026-10-24
 
 ### English
 
@@ -150,7 +150,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 #### Geändert
 - Ein laufender Hype Train erscheint einzeilig in der Kopfzeile des Chats, sodass sich der Chat immer bis auf seine Kopfzeile verkleinern lässt.
 
-## [1.3.1] – 2026-10-24
+## [1.3.1] - 2026-10-24
 
 ### English
 
@@ -162,7 +162,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 #### Geändert
 - Mit eigener Aufteilung lässt sich der Chat bis auf seine Kopfzeile verkleinern; während eines Hype Trains bleibt dessen Banner sichtbar.
 
-## [1.3.0] – 2026-10-24
+## [1.3.0] - 2026-10-24
 
 ### English
 
@@ -174,7 +174,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 #### Neu
 - Die Linie zwischen Video und Chat lässt sich ziehen, um die Aufteilung zu ändern; ein Doppelklick setzt sie zurück. Die Aufteilung gilt in allen Twitch-Tabs.
 
-## [1.2.0] – 2026-10-24
+## [1.2.0] - 2026-10-24
 
 ### English
 
@@ -186,7 +186,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 #### Neu
 - Die Erweiterung gibt es auf Englisch und Deutsch, je nach Sprache des Browsers.
 
-## [1.1.3] – 2026-10-24
+## [1.1.3] - 2026-10-24
 
 ### English
 
@@ -204,7 +204,7 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 #### Behoben
 - Der Ein/Aus-Tooltip des Toolbar-Icons erscheint nur noch in Twitch-Tabs; andere Websites zeigen nur den Namen.
 
-## [1.1.2] – 2026-10-24
+## [1.1.2] - 2026-10-24
 
 ### English
 
