@@ -157,7 +157,7 @@
   // Channel info below the video
   const info = document.querySelector('.channel-info-content');
   if (info) {
-    [...info.children].slice(1).forEach((el) => el.setAttribute('data-cbt-staging-hide', ''));
+    for (const el of [...info.children].slice(1)) el.setAttribute('data-cbt-staging-hide', '');
     const setText = (selector, text) =>
       info.querySelectorAll(selector).forEach((el) => {
         el.textContent = text;
@@ -191,9 +191,9 @@
   hideByText(/Join the Twitch community|Sign up to experience/);
   hideByText(/Animated Emotes can be disabled|Animierte Emotes/);
   hideByText(/^\s*(Slow Mode|Slow-Chat-Modus)\s*$/);
-  document
-    .querySelectorAll('.top-nav [class*="Badge"], .top-nav [class*="badge"]')
-    .forEach((el) => el.setAttribute('data-cbt-staging-hide', ''));
+  for (const el of document.querySelectorAll('.top-nav [class*="Badge"], .top-nav [class*="badge"]')) {
+    el.setAttribute('data-cbt-staging-hide', '');
+  }
   document.querySelectorAll('[data-a-target="chat-scroller"] *').forEach((el) => {
     if (el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight;
   });

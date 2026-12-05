@@ -80,7 +80,7 @@ A release is created automatically when a new version in `manifest.json` reaches
 ### License
 [MIT](LICENSE)
 
-The extension contains no third-party code; ESLint and Prettier are only used during development. The release ZIP contains only the files of the extension listed under Building, so no package from `node_modules` is shipped.
+The extension contains no third-party code; Biome (formatting and lint) and Playwright (end-to-end test) are only used during development. The release ZIP contains only the files of the extension listed under Building, so no package from `node_modules` is shipped.
 
 ## Deutsch
 
@@ -158,4 +158,4 @@ Ein Release entsteht automatisch, sobald eine neue Version in `manifest.json` au
 ### Lizenz
 [MIT](LICENSE)
 
-Die Erweiterung enthält keinen fremden Code; ESLint und Prettier dienen nur der Entwicklung. Die Release-ZIP enthält nur die unter Bauen genannten Dateien der Erweiterung, kein Paket aus `node_modules` wird mitgeliefert.
+Die Erweiterung enthält keinen fremden Code; Biome (Formatierung und Lint) und Playwright (End-to-End-Test) dienen nur der Entwicklung. Die Release-ZIP enthält nur die unter Bauen genannten Dateien der Erweiterung, kein Paket aus `node_modules` wird mitgeliefert.

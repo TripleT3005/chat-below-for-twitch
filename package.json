@@ -3,17 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "lint": "eslint --max-warnings 0 .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "lint": "biome lint --error-on-warnings .",
     "test:e2e": "node --test tests/e2e/layout.e2e.mjs",
     "test:e2e:docker": "docker compose -f tests/e2e/compose.yaml up --exit-code-from e2e"
   },
   "devDependencies": {
-    "@eslint/js": "10.0.1",
-    "eslint": "10.16.0",
-    "globals": "17.15.0",
-    "playwright": "1.65.2",
-    "prettier": "3.10.1"
+    "@biomejs/biome": "2.6.10",
+    "playwright": "1.65.2"
   }
 }
