@@ -1,4 +1,0 @@
-node_modules/
-tests/e2e/output/
-package-lock.json
-*.md

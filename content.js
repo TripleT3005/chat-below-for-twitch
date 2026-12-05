@@ -282,7 +282,9 @@
   }
 
   function nudgeLayout() {
-    RESIZE_NUDGE_DELAYS_MS.forEach((ms) => setTimeout(() => window.dispatchEvent(new Event('resize')), ms));
+    for (const ms of RESIZE_NUDGE_DELAYS_MS) {
+      setTimeout(() => window.dispatchEvent(new Event('resize')), ms);
+    }
   }
 
   let updateQueued = false;

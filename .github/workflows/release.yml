@@ -36,7 +36,7 @@ jobs:
         uses: TripleT3005/TripleT3005/actions/release-version@main
         with:
           manifest-path: manifest.json
-          changelog-format: 'true'
+          changelog-format: "true"
 
   build:
     needs: version
