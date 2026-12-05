@@ -59,7 +59,9 @@
     if (btn.classList.contains('cbt-in-player')) {
       if (!btn.firstElementChild) btn.replaceChildren(chatIcon());
     } else {
-      btn.textContent = chrome.i18n.getMessage(active ? 'buttonOn' : 'buttonOff');
+      // Setting the text replaces the text node even when it is unchanged, which the page observer would report.
+      const label = chrome.i18n.getMessage(active ? 'buttonOn' : 'buttonOff');
+      if (btn.textContent !== label) btn.textContent = label;
     }
   }
 
@@ -329,7 +331,7 @@
   new MutationObserver((mutations) => {
     const relevant = mutations.some((m) => {
       const el = m.target.nodeType === Node.ELEMENT_NODE ? m.target : m.target.parentElement;
-      return !el?.closest(CHAT_AREAS);
+      return !el?.closest(CHAT_AREAS) && el !== btn;
     });
     if (relevant) scheduleUpdate();
   }).observe(document.body, { childList: true, subtree: true });
