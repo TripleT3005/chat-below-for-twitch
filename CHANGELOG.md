@@ -6,6 +6,16 @@ Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im 
 
 ## [Unreleased]
 
+### English
+
+#### Fixed
+- On Twitch pages without a video player, such as the directory, the extension no longer does work on every frame, even when it is switched off.
+
+### Deutsch
+
+#### Behoben
+- Auf Twitch-Seiten ohne Videoplayer, etwa im Verzeichnis, arbeitet die Erweiterung nicht mehr in jedem Frame, auch nicht im ausgeschalteten Zustand.
+
 ## [1.4.9] - 2026-12-04
 
 ### English

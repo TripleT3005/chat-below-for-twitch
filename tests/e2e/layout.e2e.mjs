@@ -279,3 +279,21 @@ test('turning it off restores the chat next to the video', async () => {
   const chat = await rect('.channel-root__right-column');
   assert.ok(chat.left >= player.right - TOLERANCE, `chat starts at ${chat.left}, player ends at ${player.right}`);
 });
+
+test('the floating button does not keep the page busy on pages without a player', async () => {
+  await page.goto('https://www.twitch.tv/directory/all', { waitUntil: 'domcontentloaded' });
+  await page.locator('#cbt-toggle.cbt-floating').waitFor({ state: 'attached', timeout: 30_000 });
+  await page.waitForTimeout(MEASURE_WARMUP_MS);
+  const buttonMutations = await page.evaluate(async (milliseconds) => {
+    let count = 0;
+    const observer = new MutationObserver((mutations) => {
+      count += mutations.length;
+    });
+    observer.observe(document.querySelector('#cbt-toggle'), { childList: true, subtree: true });
+    await new Promise((resolve) => setTimeout(resolve, milliseconds));
+    observer.disconnect();
+    return count;
+  }, 2000);
+  console.log(`Mutations of the floating button in 2 seconds: ${buttonMutations}`);
+  assert.equal(buttonMutations, 0);
+});
