@@ -4,7 +4,7 @@ All notable changes to Chat Below for Twitch, grouped by version in the style of
 
 Alle wichtigen Änderungen an Chat Below for Twitch, gegliedert nach Version im Stil von [Keep a Changelog](https://keepachangelog.com/de/). Der Abschnitt einer Version wird als ihre Release-Notizen verwendet (Tag `v<Version>`). Änderungen auf `main`, die noch nicht veröffentlicht sind, stehen unter [Unreleased] und wandern mit der nächsten Version in deren Abschnitt.
 
-## [Unreleased]
+## [1.4.10] - 2026-12-07
 
 ### English
 
