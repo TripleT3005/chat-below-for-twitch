@@ -8,6 +8,13 @@ on:
       - .github/workflows/release.yml
       - CHANGELOG.md
       - manifest.json
+      - settings.js
+      - background.js
+      - content.js
+      - content.css
+      - icons/**
+      - _locales/**
+      - LICENSE
   workflow_dispatch:
 
 permissions: {}
