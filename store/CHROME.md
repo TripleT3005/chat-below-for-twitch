@@ -19,7 +19,7 @@ Features
 • A running hype train is shown compactly in the chat header row
 • Right-click the extension icon to hide the header bar or make it transparent, and to hide the left sidebar
 • Only active on stream pages – the rest of Twitch stays unchanged
-• Theatre mode and fullscreen keep working as usual
+• Fullscreen keeps working; theatre mode is turned off while the chat is below the video
 • The setting is remembered for all Twitch tabs; with browser sync enabled also on your other computers
 • Available in English and German
 
@@ -43,7 +43,7 @@ Funktionen
 • Ein laufender Hypetrain wird kompakt in der Kopfzeile des Chats angezeigt
 • Per Rechtsklick auf das Erweiterungssymbol lässt sich die Kopfleiste ausblenden oder transparent schalten und die linke Seitenleiste ausblenden
 • Nur auf Stream-Seiten aktiv – der Rest von Twitch bleibt unverändert
-• Kino-Modus und Vollbild funktionieren weiterhin wie gewohnt
+• Vollbild funktioniert weiterhin; der Kinomodus wird verlassen, solange der Chat unter dem Video ist
 • Die Einstellung gilt für alle Twitch-Tabs; mit aktivierter Browser-Synchronisierung auch auf deinen anderen Computern
 • Auf Deutsch und Englisch verfügbar
 
