@@ -32,7 +32,7 @@ Useful when the monitor is split into two or three windows side by side.
 
 ### Installation
 - **Chrome:** [Chrome Web Store](https://chromewebstore.google.com/detail/chat-below-for-twitch/jfdcnglmpjdiofdlapohkchhhmkjffog)
-- **Edge:** Edge Add-ons (coming soon)
+- **Edge:** [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/chat-below-for-twitch/cgofnmmlbejlnageghpnnenceiolkobh)
 
 Requires Chrome or Edge 105 or later.
 
@@ -69,7 +69,7 @@ Permissions: `storage` to remember the settings, `contextMenus` for the right-cl
 ### Building
 The extension needs no build step; the release ZIP contains `manifest.json`, `settings.js`, `background.js`, `content.js`, `content.css`, `icons`, `_locales` and `LICENSE`. For the checks install the development tools with `npm ci` (current Node.js LTS); `npm run format:check` and `npm run lint` check formatting and lint, `npm run format` fixes the formatting. None of these tools is part of the extension.
 
-An end-to-end test loads the extension into Chromium (Playwright, headless) and checks the layout, the divider and the display options on a live stream and, on a page without a player, that the floating button does not keep changing the page, then measures the script, style and layout time per second and, with the CPU profiler, the time spent in the extension's own code, with the chat below and next to the video: in several rounds that alternate the order, each after a short warm-up, reported per round and as the median (`MEASURE_ROUNDS`, default 4, and `MEASURE_SECONDS`, default 10). It needs Docker and an internet connection and is not part of the CI, because it depends on twitch.tv: `npm run test:e2e:docker` (set `CHANNEL` for a specific channel). It runs in the container `chat-below-for-twitch-e2e`, which stops when the test ends; screenshots are saved in `tests/e2e/output`. The test rejects Twitch's cookie banner.
+An end-to-end test loads the extension into Chromium (Playwright, headless) and checks the layout, the divider and the display options on a live stream and, on a page without a player, that the floating button does not keep changing the page, then measures the script, style and layout time per second and, with the CPU profiler, the time spent in the extension's own code, with the chat below and next to the video: in several rounds that alternate the order, each after a short warm-up, reported per round and as the median (`MEASURE_ROUNDS`, default 4, and `MEASURE_SECONDS`, default 10). It needs Docker and an internet connection and is not part of the CI, because it depends on twitch.tv: `npm run test:e2e:docker` (set `CHANNEL` for a specific channel). It runs in the container `chat-below-for-twitch-test-bookworm`, which stops when the test ends; the container, its network and its volume for `node_modules` carry the label `chat-below-for-twitch-test`, and `docker compose -f tests/e2e/compose.yaml down --volumes` removes them. Screenshots are saved in `tests/e2e/output`. The test rejects Twitch's cookie banner.
 
 The logo in [`assets/icons`](assets/icons) (ICO and PNG in all common sizes) is generated from `icon.svg` with [`render-icons.mjs`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/render-icons.mjs), which needs Node.js and Edge or Chrome: `node render-icons.mjs assets/icons`. The README, the project page and the release announcement use it; the extension itself keeps its own on and off icons in `icons`.
 
@@ -110,7 +110,7 @@ Praktisch, wenn der Monitor in zwei oder drei Fenster nebeneinander aufgeteilt i
 
 ### Installation
 - **Chrome:** [Chrome Web Store](https://chromewebstore.google.com/detail/chat-below-for-twitch/jfdcnglmpjdiofdlapohkchhhmkjffog)
-- **Edge:** Edge Add-ons (bald verfügbar)
+- **Edge:** [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/chat-below-for-twitch/cgofnmmlbejlnageghpnnenceiolkobh)
 
 Voraussetzung: Chrome oder Edge ab Version 105.
 
@@ -147,7 +147,7 @@ Berechtigungen: `storage`, um die Einstellungen zu speichern, `contextMenus` fü
 ### Bauen
 Die Erweiterung braucht keinen Build-Schritt; die Release-ZIP enthält `manifest.json`, `settings.js`, `background.js`, `content.js`, `content.css`, `icons`, `_locales` und `LICENSE`. Für die Prüfungen die Entwicklungswerkzeuge mit `npm ci` installieren (aktuelle Node.js-LTS); `npm run format:check` und `npm run lint` prüfen Formatierung und Lint, `npm run format` korrigiert die Formatierung. Keines dieser Werkzeuge ist Teil der Erweiterung.
 
-Ein End-to-End-Test lädt die Erweiterung in Chromium (Playwright, ohne Fenster) und prüft auf einem Live-Stream Layout, Trennlinie und Anzeigeoptionen sowie auf einer Seite ohne Player, dass der schwebende Knopf die Seite nicht ständig verändert; danach misst er die Skript-, Style- und Layout-Zeit pro Sekunde und mit dem CPU-Profiler die Zeit im eigenen Code der Erweiterung, mit dem Chat unter und neben dem Video: in mehreren Runden mit wechselnder Reihenfolge, jeweils nach einer kurzen Aufwärmzeit, ausgegeben pro Runde und als Median (`MEASURE_ROUNDS`, Standard 4, und `MEASURE_SECONDS`, Standard 10). Er braucht Docker und eine Internetverbindung und läuft nicht in der CI, weil er von twitch.tv abhängt: `npm run test:e2e:docker` (mit `CHANNEL` für einen bestimmten Kanal). Er läuft im Container `chat-below-for-twitch-e2e`, der nach dem Test stoppt; Screenshots landen in `tests/e2e/output`. Den Cookie-Banner von Twitch lehnt der Test ab.
+Ein End-to-End-Test lädt die Erweiterung in Chromium (Playwright, ohne Fenster) und prüft auf einem Live-Stream Layout, Trennlinie und Anzeigeoptionen sowie auf einer Seite ohne Player, dass der schwebende Knopf die Seite nicht ständig verändert; danach misst er die Skript-, Style- und Layout-Zeit pro Sekunde und mit dem CPU-Profiler die Zeit im eigenen Code der Erweiterung, mit dem Chat unter und neben dem Video: in mehreren Runden mit wechselnder Reihenfolge, jeweils nach einer kurzen Aufwärmzeit, ausgegeben pro Runde und als Median (`MEASURE_ROUNDS`, Standard 4, und `MEASURE_SECONDS`, Standard 10). Er braucht Docker und eine Internetverbindung und läuft nicht in der CI, weil er von twitch.tv abhängt: `npm run test:e2e:docker` (mit `CHANNEL` für einen bestimmten Kanal). Er läuft im Container `chat-below-for-twitch-test-bookworm`, der nach dem Test stoppt; der Container, sein Netzwerk und sein Volume für `node_modules` tragen das Label `chat-below-for-twitch-test`, und `docker compose -f tests/e2e/compose.yaml down --volumes` entfernt sie. Screenshots landen in `tests/e2e/output`. Den Cookie-Banner von Twitch lehnt der Test ab.
 
 Das Logo in [`assets/icons`](assets/icons) (ICO und PNG in allen gängigen Größen) entsteht aus `icon.svg` mit [`render-icons.mjs`](https://github.com/TripleT3005/TripleT3005/blob/main/scripts/render-icons.mjs), das Node.js und Edge oder Chrome braucht: `node render-icons.mjs assets/icons`. README, Projektseite und Release-Ankündigung nutzen es; die Erweiterung selbst behält ihre eigenen An- und Aus-Icons in `icons`.
 

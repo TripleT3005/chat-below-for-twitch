@@ -1,9 +1,17 @@
-name: chat-below-for-twitch
+name: chat-below-for-twitch-test
+
+# Shared settings
+
+x-labels: &labels
+  - chat-below-for-twitch-test
+
+# Services
 
 services:
   e2e:
     image: node:lts-bookworm
-    container_name: chat-below-for-twitch-e2e
+    container_name: chat-below-for-twitch-test-bookworm
+    labels: *labels
     working_dir: /work
     init: true
     shm_size: 1gb
@@ -20,5 +28,12 @@ services:
       && npx playwright install --with-deps chromium
       && npm run test:e2e"
 
+# Volumes and networks
+
 volumes:
   node-modules:
+    labels: *labels
+
+networks:
+  default:
+    labels: *labels
