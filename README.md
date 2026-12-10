@@ -32,7 +32,7 @@ Useful when the monitor is split into two or three windows side by side.
 
 ### Installation
 - **Chrome:** [Chrome Web Store](https://chromewebstore.google.com/detail/chat-below-for-twitch/jfdcnglmpjdiofdlapohkchhhmkjffog)
-- **Edge:** Edge Add-ons (coming soon)
+- **Edge:** [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/chat-below-for-twitch/cgofnmmlbejlnageghpnnenceiolkobh)
 
 Requires Chrome or Edge 105 or later.
 
@@ -110,7 +110,7 @@ Praktisch, wenn der Monitor in zwei oder drei Fenster nebeneinander aufgeteilt i
 
 ### Installation
 - **Chrome:** [Chrome Web Store](https://chromewebstore.google.com/detail/chat-below-for-twitch/jfdcnglmpjdiofdlapohkchhhmkjffog)
-- **Edge:** Edge Add-ons (bald verfügbar)
+- **Edge:** [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/chat-below-for-twitch/cgofnmmlbejlnageghpnnenceiolkobh)
 
 Voraussetzung: Chrome oder Edge ab Version 105.
 
